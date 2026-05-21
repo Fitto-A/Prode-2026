@@ -8,5 +8,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
     },
+    // Shared PostgreSQL DB — run test files serially to avoid cross-file contamination
+    fileParallelism: false,
   },
 })
