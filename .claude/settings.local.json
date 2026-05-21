@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//mnt/c/Users/agustin/Desktop/Proyectos/**)",
+      "Read(//mnt/c/Users/agustin/Desktop/Proyectos/Prode 2026/**)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ]
+  }
+}

@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prode Mundial 2026</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #00A651;
+    --rojo: #C8102E;
+    --oro: #FFD700;
+    --dark: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a28;
+    --border: rgba(255,255,255,0.08);
+    --text: #f0f0f0;
+    --muted: rgba(255,255,255,0.45);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .display { font-family: 'Bebas Neue', cursive; letter-spacing: 0.05em; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0a0a0f 0%, #1a0a0a 50%, #0a0f0a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--verde), #007a3d);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text .title { font-size: 20px; font-weight: 700; line-height: 1; }
+  .logo-text .subtitle { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* Auth */
+  .auth-screen {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2rem;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,166,81,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 100%, rgba(200,16,46,0.1) 0%, transparent 50%),
+                var(--dark);
+  }
+  .auth-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    width: 100%; max-width: 420px;
+    text-align: center;
+  }
+  .trophy-emoji { font-size: 56px; margin-bottom: 1rem; display: block; }
+  .auth-title { font-size: 36px; font-weight: 700; margin-bottom: 0.25rem; }
+  .auth-subtitle { color: var(--muted); font-size: 14px; margin-bottom: 2rem; }
+
+  input[type=text], input[type=email] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 0.75rem;
+  }
+  input:focus { border-color: var(--verde); }
+  input::placeholder { color: var(--muted); }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--verde);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 1rem;
+    text-decoration: underline;
+  }
+  .btn-secondary:hover { color: var(--text); }
+
+  /* Nav tabs */
+  .nav-tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 1rem 1.25rem;
+    font-size: 13px; font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    background: none; border-top: none; border-left: none; border-right: none;
+  }
+  .nav-tab.active { color: var(--verde); border-bottom-color: var(--verde); }
+  .nav-tab:hover:not(.active) { color: var(--text); }
+
+  /* Main content */
+  .main { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+
+  /* Groups grid */
+  .groups-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+
+  /* Match card */
+  .match-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    transition: border-color 0.2s;
+  }
+  .match-card:hover { border-color: rgba(255,255,255,0.15); }
+  .match-card.saved { border-color: rgba(0,166,81,0.4); }
+  .match-header {
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+    display: flex; justify-content: space-between;
+  }
+  .match-teams {
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .team-name { flex: 1; font-size: 14px; font-weight: 600; }
+  .team-name.right { text-align: right; }
+  .score-inputs { display: flex; align-items: center; gap: 6px; }
+  input[type=number] {
+    width: 44px; height: 40px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 18px; font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+  input[type=number]::-webkit-inner-spin-button { display: none; }
+  input[type=number]:focus { border-color: var(--verde); }
+  .vs-label { color: var(--muted); font-size: 12px; font-weight: 500; }
+
+  .save-btn {
+    margin-top: 0.75rem;
+    width: 100%;
+    padding: 0.5rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .save-btn:hover { border-color: var(--verde); color: var(--verde); }
+  .save-btn.saved-state { border-color: rgba(0,166,81,0.4); color: var(--verde); }
+
+  /* Group section */
+  .group-section { margin-bottom: 1.5rem; }
+  .group-title {
+    font-size: 13px; font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .group-title::after {
+    content: ''; flex: 1; height: 1px;
+    background: var(--border);
+  }
+
+  /* Leaderboard */
+  .leaderboard { background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  .lb-header {
+    display: grid; grid-template-columns: 48px 1fr 80px 80px;
+    padding: 0.75rem 1rem;
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--border);
+  }
+  .lb-row {
+    display: grid; grid-template-columns: 48px 1fr 80px 80px;
+    padding: 0.85rem 1rem;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-row:hover { background: var(--surface2); }
+  .lb-row.me { background: rgba(0,166,81,0.07); }
+  .lb-pos {
+    font-size: 20px; font-weight: 700; color: var(--muted);
+    font-family: 'Bebas Neue', cursive;
+  }
+  .lb-pos.top1 { color: #FFD700; }
+  .lb-pos.top2 { color: #C0C0C0; }
+  .lb-pos.top3 { color: #CD7F32; }
+  .lb-name { font-size: 14px; font-weight: 500; }
+  .lb-detail { font-size: 12px; color: var(--muted); }
+  .lb-pts { font-size: 18px; font-weight: 700; font-family: 'Bebas Neue', cursive; color: var(--verde); text-align: right; }
+  .lb-preds { font-size: 12px; color: var(--muted); text-align: right; }
+
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+  .stat-number { font-size: 32px; font-family: 'Bebas Neue', cursive; color: var(--verde); }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Points legend */
+  .points-legend {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .legend-title { font-size: 14px; font-weight: 600; margin-bottom: 1rem; }
+  .legend-item { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+  .legend-item:last-child { border-bottom: none; }
+  .legend-pts {
+    font-size: 16px; font-family: 'Bebas Neue', cursive;
+    color: var(--oro); min-width: 32px; text-align: right;
+  }
+
+  /* User chip */
+  .user-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px 4px 4px;
+    cursor: pointer;
+  }
+  .user-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--verde);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    color: white;
+  }
+  .user-email { font-size: 12px; color: var(--muted); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 1.5rem; right: 1.5rem;
+    background: var(--verde);
+    color: white;
+    padding: 0.75rem 1.25rem;
+    border-radius: 10px;
+    font-size: 14px; font-weight: 500;
+    z-index: 1000;
+    animation: slideIn 0.3s ease;
+    pointer-events: none;
+  }
+  @keyframes slideIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .flag { font-size: 18px; }
+  .section-title { font-size: 22px; font-weight: 700; margin-bottom: 0.25rem; }
+  .section-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 1.5rem; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .badge-green { background: rgba(0,166,81,0.15); color: #00A651; }
+  .badge-gold { background: rgba(255,215,0,0.15); color: #FFD700; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .fade-in { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ─── DATOS DE PARTIDOS ────────────────────────────────────────────────────────
+// TODO: Completar con los 104 partidos del Mundial 2026
+const MATCHES = [
+  { id: 1,  group: 'A', home: '🇲🇽 México',           away: '🇵🇹 Portugal',        date: '11 Jun' },
+  { id: 2,  group: 'A', home: '🇺🇸 Estados Unidos',   away: '🇩🇪 Alemania',         date: '12 Jun' },
+  { id: 3,  group: 'A', home: '🇲🇽 México',           away: '🇺🇸 Estados Unidos',   date: '16 Jun' },
+  { id: 4,  group: 'A', home: '🇩🇪 Alemania',         away: '🇵🇹 Portugal',         date: '17 Jun' },
+  { id: 5,  group: 'A', home: '🇵🇹 Portugal',         away: '🇺🇸 Estados Unidos',   date: '21 Jun' },
+  { id: 6,  group: 'A', home: '🇩🇪 Alemania',         away: '🇲🇽 México',           date: '22 Jun' },
+
+  { id: 7,  group: 'B', home: '🇧🇷 Brasil',           away: '🇦🇺 Australia',        date: '12 Jun' },
+  { id: 8,  group: 'B', home: '🇫🇷 Francia',          away: '🇯🇵 Japón',            date: '13 Jun' },
+  { id: 9,  group: 'B', home: '🇧🇷 Brasil',           away: '🇫🇷 Francia',          date: '17 Jun' },
+  { id: 10, group: 'B', home: '🇯🇵 Japón',            away: '🇦🇺 Australia',        date: '18 Jun' },
+  { id: 11, group: 'B', home: '🇦🇺 Australia',        away: '🇫🇷 Francia',          date: '22 Jun' },
+  { id: 12, group: 'B', home: '🇯🇵 Japón',            away: '🇧🇷 Brasil',           date: '23 Jun' },
+
+  { id: 13, group: 'C', home: '🇦🇷 Argentina',        away: '🇨🇦 Canadá',           date: '13 Jun' },
+  { id: 14, group: 'C', home: '🇪🇸 España',           away: '🇲🇦 Marruecos',        date: '14 Jun' },
+  { id: 15, group: 'C', home: '🇦🇷 Argentina',        away: '🇪🇸 España',           date: '18 Jun' },
+  { id: 16, group: 'C', home: '🇲🇦 Marruecos',        away: '🇨🇦 Canadá',           date: '19 Jun' },
+  { id: 17, group: 'C', home: '🇨🇦 Canadá',           away: '🇪🇸 España',           date: '23 Jun' },
+  { id: 18, group: 'C', home: '🇲🇦 Marruecos',        away: '🇦🇷 Argentina',        date: '24 Jun' },
+
+  { id: 19, group: 'D', home: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra',      away: '🇳🇱 Países Bajos',    date: '14 Jun' },
+  { id: 20, group: 'D', home: '🇰🇷 Corea del Sur',    away: '🇸🇦 Arabia Saudita',   date: '15 Jun' },
+  { id: 21, group: 'D', home: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra',      away: '🇰🇷 Corea del Sur',   date: '19 Jun' },
+  { id: 22, group: 'D', home: '🇸🇦 Arabia Saudita',   away: '🇳🇱 Países Bajos',    date: '20 Jun' },
+  { id: 23, group: 'D', home: '🇳🇱 Países Bajos',     away: '🇰🇷 Corea del Sur',   date: '24 Jun' },
+  { id: 24, group: 'D', home: '🇸🇦 Arabia Saudita',   away: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra',    date: '25 Jun' },
+
+  // TODO: Agregar grupos E–L (partidos 25–96) + fase eliminatoria (97–104)
+];
+
+// ─── SISTEMA DE PUNTUACIÓN ────────────────────────────────────────────────────
+// Modificá estos valores para ajustar el puntaje
+const SCORING = {
+  exactScore:        5,  // Resultado exacto (ej: 2-1 = 2-1)
+  correctResult:     2,  // Ganador/empate correcto
+  correctGoalsHome:  1,  // Goles local exactos
+  correctGoalsAway:  1,  // Goles visitante exactos
+};
+
+// ─── RESULTADOS REALES ────────────────────────────────────────────────────────
+// TODO: Cargar desde API o panel de admin
+// Formato: { [matchId]: { home: Number, away: Number } }
+const REAL_RESULTS = {
+  // Ejemplo: 1: { home: 2, away: 1 }
+};
+
+// ─── USUARIOS DEMO (QUITAR EN PRODUCCIÓN) ────────────────────────────────────
+const DEMO_USERS = [
+  { email: 'lucas.garcia@empresa.com',    name: 'Lucas García'      },
+  { email: 'sofia.rodriguez@empresa.com', name: 'Sofía Rodríguez'   },
+  { email: 'martin.lopez@empresa.com',    name: 'Martín López'      },
+  { email: 'carolina.smith@empresa.com',  name: 'Carolina Smith'    },
+];
+
+const DEMO_PREDICTIONS = {};
+DEMO_USERS.forEach(u => {
+  DEMO_PREDICTIONS[u.email] = {};
+  MATCHES.forEach(m => {
+    if (Math.random() > 0.3) {
+      DEMO_PREDICTIONS[u.email][m.id] = {
+        home: Math.floor(Math.random() * 4),
+        away: Math.floor(Math.random() * 4)
+      };
+    }
+  });
+});
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function getInitials(email) {
+  const name = email.split('@')[0];
+  const parts = name.split(/[._-]/);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return name.substring(0, 2).toUpperCase();
+}
+
+function getResult(h, a) {
+  if (h > a) return 'H';
+  if (a > h) return 'A';
+  return 'D';
+}
+
+function calcPoints(pred, real) {
+  if (!pred || pred.home === '' || pred.away === '') return 0;
+  const ph = parseInt(pred.home), pa = parseInt(pred.away);
+  const rh = parseInt(real.home), ra = parseInt(real.away);
+  if (isNaN(ph) || isNaN(pa) || isNaN(rh) || isNaN(ra)) return 0;
+  if (ph === rh && pa === ra) return SCORING.exactScore;
+  let pts = 0;
+  if (getResult(ph, pa) === getResult(rh, ra)) pts += SCORING.correctResult;
+  if (ph === rh) pts += SCORING.correctGoalsHome;
+  if (pa === ra) pts += SCORING.correctGoalsAway;
+  return pts;
+}
+
+// ─── APP ──────────────────────────────────────────────────────────────────────
+class App {
+  constructor() {
+    this.state = {
+      view: 'auth',
+      tab: 'predictions',
+      user: null,
+      authMode: 'login',
+      authEmail: '',
+      authName: '',
+      predictions: {},
+      toast: null,
+    };
+    this.loadData();
+    this.render();
+  }
+
+  loadData() {
+    try {
+      const saved = localStorage.getItem('prode_user');
+      if (saved) {
+        const u = JSON.parse(saved);
+        this.state.user = u;
+        this.state.view = 'app';
+      }
+      const preds = localStorage.getItem('prode_preds_' + (this.state.user?.email || ''));
+      if (preds) this.state.predictions = JSON.parse(preds);
+    } catch(e) {}
+  }
+
+  saveData() {
+    try {
+      if (this.state.user) {
+        localStorage.setItem('prode_user', JSON.stringify(this.state.user));
+        localStorage.setItem('prode_preds_' + this.state.user.email, JSON.stringify(this.state.predictions));
+      }
+    } catch(e) {}
+  }
+
+  setState(patch) {
+    Object.assign(this.state, patch);
+    this.saveData();
+    this.render();
+  }
+
+  showToast(msg) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2500);
+  }
+
+  login() {
+    const email = this.state.authEmail.trim();
+    const name  = this.state.authName.trim();
+    if (!email || !email.includes('@')) { alert('Por favor ingresá un email válido.'); return; }
+    if (this.state.authMode === 'register' && !name) { alert('Por favor ingresá tu nombre.'); return; }
+    const user = { email, name: name || email.split('@')[0] };
+    const preds = localStorage.getItem('prode_preds_' + email);
+    this.setState({
+      user, view: 'app', tab: 'predictions',
+      predictions: preds ? JSON.parse(preds) : {},
+    });
+    this.showToast('¡Bienvenido, ' + user.name.split(' ')[0] + '! 🎉');
+  }
+
+  logout() {
+    localStorage.removeItem('prode_user');
+    this.setState({ user: null, view: 'auth', predictions: {}, authEmail: '', authName: '' });
+  }
+
+  setPrediction(matchId, side, value) {
+    const preds = { ...this.state.predictions };
+    if (!preds[matchId]) preds[matchId] = { home: '', away: '' };
+    preds[matchId][side] = value;
+    this.setState({ predictions: preds });
+  }
+
+  savePred(matchId) {
+    const pred = this.state.predictions[matchId];
+    if (!pred || pred.home === '' || pred.away === '') {
+      this.showToast('Ingresá ambos goles primero 👀'); return;
+    }
+    this.saveData();
+    this.showToast('Pronóstico guardado ⚡');
+    this.render();
+  }
+
+  getUserPoints(email, predictions) {
+    let total = 0, count = 0;
+    MATCHES.forEach(m => {
+      const pred = predictions[m.id];
+      const real = REAL_RESULTS[m.id];
+      if (pred && real) { total += calcPoints(pred, real); count++; }
+    });
+    return { total, count, predicted: Object.keys(predictions).length };
+  }
+
+  getLeaderboard() {
+    const allUsers = [
+      ...DEMO_USERS.map(u => ({ ...u, predictions: DEMO_PREDICTIONS[u.email] || {} })),
+    ];
+    if (this.state.user) {
+      const existing = allUsers.find(u => u.email === this.state.user.email);
+      if (!existing) allUsers.push({ ...this.state.user, predictions: this.state.predictions });
+      else existing.predictions = this.state.predictions;
+    }
+    return allUsers
+      .map(u => {
+        const { total, count, predicted } = this.getUserPoints(u.email, u.predictions);
+        return { ...u, points: total, evaluated: count, predicted };
+      })
+      .sort((a, b) => b.points - a.points);
+  }
+
+  // ── RENDERS ────────────────────────────────────────────────────────────────
+
+  renderAuth() {
+    const isReg = this.state.authMode === 'register';
+    return `
+    <div class="auth-screen">
+      <div class="auth-card fade-in">
+        <span class="trophy-emoji">🏆</span>
+        <div class="display auth-title">PRODE 2026</div>
+        <div class="auth-subtitle">Mundial de Fútbol &bull; Empresa</div>
+
+        ${isReg ? `<input type="text" id="auth-name" placeholder="Tu nombre completo" value="${this.state.authName}" />` : ''}
+        <input type="email" id="auth-email" placeholder="tu@empresa.com" value="${this.state.authEmail}" />
+
+        <button class="btn-primary" onclick="app.login()">
+          ${isReg ? '🚀 Crear cuenta' : '⚡ Ingresar al Prode'}
+        </button>
+        <br>
+        <button class="btn-secondary" onclick="app.setState({ authMode: '${isReg ? 'login' : 'register'}' })">
+          ${isReg ? 'Ya tengo cuenta → Ingresar' : 'Primera vez → Registrarme'}
+        </button>
+
+        <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,0.06)">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem">Sistema de puntos</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.8;">
+            ⭐ Resultado exacto → <strong style="color:var(--oro)">5 pts</strong><br>
+            ✅ Resultado correcto → <strong style="color:var(--verde)">2 pts</strong><br>
+            🎯 Goles exactos (local o visit.) → <strong style="color:var(--verde)">1 pt c/u</strong>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  renderHeader() {
+    const u = this.state.user;
+    return `
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon">⚽</div>
+        <div class="logo-text">
+          <div class="title display">PRODE 2026</div>
+          <div class="subtitle">Mundial de Fútbol</div>
+        </div>
+      </div>
+      <div class="user-chip" onclick="if(confirm('¿Cerrar sesión?')) app.logout()">
+        <div class="user-avatar">${getInitials(u.email)}</div>
+        <span class="user-email">${u.name}</span>
+      </div>
+    </div>`;
+  }
+
+  renderTabs() {
+    const tabs = [
+      { id: 'predictions', label: '📋 Mis Pronósticos' },
+      { id: 'leaderboard', label: '🏆 Tabla General'   },
+      { id: 'scoring',     label: 'ℹ️ Puntuación'      },
+    ];
+    return `<div class="nav-tabs">
+      ${tabs.map(t => `
+        <button class="nav-tab ${this.state.tab === t.id ? 'active' : ''}" onclick="app.setState({tab:'${t.id}'})">
+          ${t.label}
+        </button>`).join('')}
+    </div>`;
+  }
+
+  renderMatchCard(m) {
+    const pred = this.state.predictions[m.id] || { home: '', away: '' };
+    const real  = REAL_RESULTS[m.id];
+    const hasPred = pred.home !== '' && pred.away !== '';
+    const pts = real && hasPred ? calcPoints(pred, real) : null;
+
+    let ptsLabel = '';
+    if (pts !== null) {
+      const colors = { 0: '#ef4444', 1: '#f59e0b', 2: '#f59e0b', 3: '#3b82f6', 4: '#3b82f6', 5: '#00A651' };
+      ptsLabel = `<span style="font-size:13px;font-weight:700;color:${colors[pts]||'#888'}">${pts > 0 ? '+' : ''}${pts} pts</span>`;
+    }
+
+    return `
+    <div class="match-card ${hasPred ? 'saved' : ''}" id="card-${m.id}">
+      <div class="match-header">
+        <span>Grupo ${m.group} &middot; ${m.date}</span>
+        ${real
+          ? `<span style="font-size:11px;color:var(--muted)">Real: ${real.home}-${real.away} ${ptsLabel}</span>`
+          : (hasPred ? '<span style="color:var(--verde);font-size:11px;">✓ guardado</span>' : '<span>pendiente</span>')}
+      </div>
+      <div class="match-teams">
+        <div class="team-name">${m.home}</div>
+        <div class="score-inputs">
+          <input type="number" min="0" max="20" placeholder="–"
+            value="${pred.home}"
+            ${real ? 'disabled' : ''}
+            onchange="app.setPrediction(${m.id},'home',this.value)"
+            style="${real ? 'opacity:0.5' : ''}"
+          />
+          <span class="vs-label">–</span>
+          <input type="number" min="0" max="20" placeholder="–"
+            value="${pred.away}"
+            ${real ? 'disabled' : ''}
+            onchange="app.setPrediction(${m.id},'away',this.value)"
+            style="${real ? 'opacity:0.5' : ''}"
+          />
+        </div>
+        <div class="team-name right">${m.away}</div>
+      </div>
+      ${!real ? `
+        <button class="save-btn ${hasPred ? 'saved-state' : ''}" onclick="app.savePred(${m.id})">
+          ${hasPred ? '✓ Pronóstico guardado' : 'Guardar pronóstico'}
+        </button>` : ''}
+    </div>`;
+  }
+
+  renderPredictions() {
+    const groups  = [...new Set(MATCHES.map(m => m.group))];
+    const myPts   = this.getUserPoints(this.state.user.email, this.state.predictions);
+    return `
+    <div class="main fade-in">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number">${myPts.total}</div>
+          <div class="stat-label">puntos totales</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">${myPts.predicted}</div>
+          <div class="stat-label">de ${MATCHES.length} pronosticados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">${myPts.count}</div>
+          <div class="stat-label">partidos evaluados</div>
+        </div>
+      </div>
+      ${groups.map(g => `
+        <div class="group-section">
+          <div class="group-title">Grupo ${g}</div>
+          <div class="groups-grid">
+            ${MATCHES.filter(m => m.group === g).map(m => this.renderMatchCard(m)).join('')}
+          </div>
+        </div>`).join('')}
+    </div>`;
+  }
+
+  renderLeaderboard() {
+    const lb      = this.getLeaderboard();
+    const myEmail = this.state.user.email;
+    const medals  = ['🥇', '🥈', '🥉'];
+    return `
+    <div class="main fade-in">
+      <div class="section-title">Tabla de posiciones</div>
+      <div class="section-subtitle">Ranking actualizado con los partidos disputados</div>
+      <div class="leaderboard">
+        <div class="lb-header">
+          <div>#</div><div>Participante</div>
+          <div style="text-align:right">Pronóst.</div>
+          <div style="text-align:right">Puntos</div>
+        </div>
+        ${lb.map((u, i) => `
+          <div class="lb-row ${u.email === myEmail ? 'me' : ''}">
+            <div class="lb-pos ${i===0?'top1':i===1?'top2':i===2?'top3':''}">
+              ${i < 3 ? medals[i] : (i + 1)}
+            </div>
+            <div>
+              <div class="lb-name">
+                ${u.name || u.email.split('@')[0]}
+                ${u.email === myEmail ? '<span class="badge badge-green">Vos</span>' : ''}
+              </div>
+              <div class="lb-detail">${u.email}</div>
+            </div>
+            <div class="lb-preds">${u.predicted}/${MATCHES.length}</div>
+            <div class="lb-pts">${u.points}</div>
+          </div>`).join('')}
+      </div>
+      <div style="margin-top:1rem;font-size:11px;color:var(--muted);text-align:center">
+        Puntos calculados sobre ${Object.keys(REAL_RESULTS).length} partidos disputados &middot; Se actualiza automáticamente
+      </div>
+    </div>`;
+  }
+
+  renderScoring() {
+    return `
+    <div class="main fade-in">
+      <div class="section-title">Sistema de puntuación</div>
+      <div class="section-subtitle">Así se calculan los puntos del Prode</div>
+      <div class="points-legend">
+        <div class="legend-title">⭐ Tabla de puntos por partido</div>
+        <div class="legend-item">
+          <div>
+            <div style="font-size:14px;font-weight:600">Resultado exacto</div>
+            <div style="font-size:12px;color:var(--muted)">Ejemplo: pronosticás 2-1, termina 2-1</div>
+          </div>
+          <div class="legend-pts">${SCORING.exactScore}</div>
+        </div>
+        <div class="legend-item">
+          <div>
+            <div style="font-size:14px;font-weight:600">Resultado correcto</div>
+            <div style="font-size:12px;color:var(--muted)">Ganador o empate correcto, pero marcador diferente</div>
+          </div>
+          <div class="legend-pts">${SCORING.correctResult}</div>
+        </div>
+        <div class="legend-item">
+          <div>
+            <div style="font-size:14px;font-weight:600">Goles del local exactos</div>
+            <div style="font-size:12px;color:var(--muted)">Solo los goles del equipo local</div>
+          </div>
+          <div class="legend-pts">${SCORING.correctGoalsHome}</div>
+        </div>
+        <div class="legend-item">
+          <div>
+            <div style="font-size:14px;font-weight:600">Goles del visitante exactos</div>
+            <div style="font-size:12px;color:var(--muted)">Solo los goles del equipo visitante</div>
+          </div>
+          <div class="legend-pts">${SCORING.correctGoalsAway}</div>
+        </div>
+      </div>
+      <div class="points-legend">
+        <div class="legend-title">📅 Calendario del Mundial 2026</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.8">
+          📍 Estados Unidos, Canadá y México<br>
+          🗓 Fase de grupos: 11 de junio – 2 de julio<br>
+          ⚔️ Octavos: 5–13 de julio<br>
+          🏆 Final: 19 de julio de 2026
+        </div>
+      </div>
+    </div>`;
+  }
+
+  render() {
+    const app = document.getElementById('app');
+    if (!app) return;
+
+    if (this.state.view === 'auth') {
+      app.innerHTML = this.renderAuth();
+      setTimeout(() => {
+        const emailInput = document.getElementById('auth-email');
+        if (emailInput) {
+          emailInput.addEventListener('input', e => { this.state.authEmail = e.target.value; });
+          emailInput.addEventListener('keydown', e => { if (e.key === 'Enter') this.login(); });
+        }
+        const nameInput = document.getElementById('auth-name');
+        if (nameInput) {
+          nameInput.addEventListener('input', e => { this.state.authName = e.target.value; });
+        }
+      }, 0);
+      return;
+    }
+
+    let tabContent = '';
+    if (this.state.tab === 'predictions') tabContent = this.renderPredictions();
+    else if (this.state.tab === 'leaderboard') tabContent = this.renderLeaderboard();
+    else if (this.state.tab === 'scoring') tabContent = this.renderScoring();
+
+    app.innerHTML = this.renderHeader() + this.renderTabs() + tabContent;
+  }
+}
+
+const app = new App();
+</script>
+</body>
+</html>
