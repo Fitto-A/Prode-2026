@@ -1,0 +1,40 @@
+export interface User {
+  id: string
+  email: string
+  name: string
+}
+
+export interface Team {
+  id: number
+  name: string
+  flag: string
+  group: string
+}
+
+export interface Match {
+  id: number
+  group: string | null
+  stage: string
+  homeTeam: Team
+  awayTeam: Team
+  startsAt: string
+  status: 'SCHEDULED' | 'LIVE' | 'FINISHED'
+  homeScore: number | null
+  awayScore: number | null
+}
+
+export interface Prediction {
+  id: string
+  matchId: number
+  homeScore: number
+  awayScore: number
+  points: number | null
+}
+
+export interface LeaderboardEntry {
+  userId: string
+  name: string
+  email: string
+  totalPoints: number
+  predictedCount: number
+}
