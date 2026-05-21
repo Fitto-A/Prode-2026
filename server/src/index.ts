@@ -1,12 +1,12 @@
 import 'dotenv/config'
 import { app, registerRoutes } from './app'
 
-registerRoutes(app)
+if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET env var is required')
 
-// Seed and cron jobs will be added in Tasks 9-10
+registerRoutes(app)
 
 const PORT = process.env.PORT ?? 3001
 
-app.listen(PORT, async () => {
+app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)
 })
