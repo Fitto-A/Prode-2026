@@ -21,6 +21,8 @@ model MagicToken {
   expiresAt DateTime
   used      Boolean  @default(false)
   createdAt DateTime @default(now())
+
+  @@index([email])
 }
 
 model Team {
@@ -60,4 +62,5 @@ model Prediction {
   updatedAt DateTime @updatedAt
 
   @@unique([userId, matchId])
+  @@index([matchId])
 }
