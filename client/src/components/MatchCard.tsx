@@ -1,11 +1,25 @@
 import { useState } from 'react'
 import type { Match, Prediction } from '../lib/types'
+import { translateTeam } from '../lib/teamNames'
 
 interface Props {
   match: Match
   prediction?: Prediction
   onSave: (matchId: number, homeScore: number, awayScore: number) => void
   isSaving: boolean
+}
+
+function TeamFlag({ flag }: { flag?: string | null }) {
+  if (flag) {
+    return (
+      <img
+        src={flag}
+        className="w-6 h-4 object-cover rounded-sm flex-shrink-0"
+        onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
+      />
+    )
+  }
+  return <span className="w-6 h-4 rounded-sm bg-white/10 flex-shrink-0 inline-block" />
 }
 
 function isLocked(match: Match): boolean {
@@ -65,8 +79,9 @@ export function MatchCard({ match, prediction, onSave, isSaving }: Props) {
       </div>
 
       <div className="flex items-center gap-3">
-        <span className="flex-1 text-sm font-semibold">
-          {match.homeTeam.flag} {match.homeTeam.name}
+        <span className="flex-1 text-sm font-semibold flex items-center gap-2">
+          <TeamFlag flag={match.homeTeam?.flag} />
+          {match.homeTeam?.name ? translateTeam(match.homeTeam.name) : 'Por definir'}
         </span>
 
         <div className="flex items-center gap-1.5">
@@ -93,8 +108,9 @@ export function MatchCard({ match, prediction, onSave, isSaving }: Props) {
           />
         </div>
 
-        <span className="flex-1 text-sm font-semibold text-right">
-          {match.awayTeam.name} {match.awayTeam.flag}
+        <span className="flex-1 text-sm font-semibold text-right flex items-center justify-end gap-2">
+          {match.awayTeam?.name ? translateTeam(match.awayTeam.name) : 'Por definir'}
+          <TeamFlag flag={match.awayTeam?.flag} />
         </span>
       </div>
 
