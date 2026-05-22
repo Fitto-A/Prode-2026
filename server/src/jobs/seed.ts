@@ -28,10 +28,12 @@ export async function seedInitialData() {
     const match = allMatches.find(m =>
       (m.home_team === name || m.away_team === name) && m.group_name
     )
+    const flag = getFlagUrl(name)
+    if (!flag) console.warn(`[seed] No flag found for team: "${name}"`)
     await prisma.team.upsert({
       where: { id },
-      update: { name, flag: getFlagUrl(name), group: match?.group_name ?? '' },
-      create: { id, name, flag: getFlagUrl(name), group: match?.group_name ?? '' },
+      update: { name, flag, group: match?.group_name ?? '' },
+      create: { id, name, flag, group: match?.group_name ?? '' },
     })
   }
 

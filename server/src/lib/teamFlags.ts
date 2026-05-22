@@ -202,11 +202,8 @@ const FLAG_CODES: Record<string, string> = {
 
 export function getFlagUrl(teamName: string): string {
   if (!teamName) return ''
-  const code = FLAG_CODES[teamName]
+  const normalized = teamName.trim()
+  const code = FLAG_CODES[normalized]
   if (!code) return ''
   return `https://flagcdn.com/w40/${code}.png`
-}
-
-export function getFlagCode(teamName: string): string {
-  return FLAG_CODES[teamName] ?? ''
 }
