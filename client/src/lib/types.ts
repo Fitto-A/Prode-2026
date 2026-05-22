@@ -15,8 +15,9 @@ export interface Match {
   id: number
   group: string | null
   stage: string
-  homeTeam: Team
-  awayTeam: Team
+  homeTeam: Team | null
+  awayTeam: Team | null
+  stadium: string
   startsAt: string
   status: 'SCHEDULED' | 'LIVE' | 'FINISHED'
   homeScore: number | null

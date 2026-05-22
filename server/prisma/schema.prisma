@@ -38,10 +38,11 @@ model Match {
   id          Int          @id
   group       String?
   stage       String       @default("GROUP")
-  homeTeamId  Int
-  homeTeam    Team         @relation("HomeTeam", fields: [homeTeamId], references: [id])
-  awayTeamId  Int
-  awayTeam    Team         @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  homeTeamId  Int?
+  homeTeam    Team?        @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeamId  Int?
+  awayTeam    Team?        @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  stadium     String       @default("")
   startsAt    DateTime
   status      String       @default("SCHEDULED")
   homeScore   Int?

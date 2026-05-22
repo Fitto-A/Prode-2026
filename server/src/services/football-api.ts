@@ -15,13 +15,24 @@ export interface WC2026Match {
   match_number: number
   round: string
   group_name: string | null
-  home_team: string
-  away_team: string
-  stadium: string
+  home_team_id: number | null
+  home_team: string | null
+  home_team_code: string | null
+  home_team_flag: string | null
+  away_team_id: number | null
+  away_team: string | null
+  away_team_code: string | null
+  away_team_flag: string | null
+  stadium_id: number | null
+  stadium: string | null
+  stadium_city: string | null
+  stadium_country: string | null
   kickoff_utc: string
   status: string
   home_score: number | null
   away_score: number | null
+  home_pen: number | null
+  away_pen: number | null
 }
 
 export async function fetchAllMatches(): Promise<WC2026Match[]> {

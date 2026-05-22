@@ -35,11 +35,10 @@ export async function seedInitialData() {
     })
   }
 
-  console.log('[seed] Creating group stage matches...')
+  console.log('[seed] Creating all matches...')
   let count = 0
   for (const m of allMatches) {
     const stage = mapStage(m.round)
-    if (stage !== 'GROUP') continue
 
     await prisma.match.upsert({
       where: { id: m.id },
@@ -47,13 +46,17 @@ export async function seedInitialData() {
         status: mapStatus(m.status),
         homeScore: m.home_score,
         awayScore: m.away_score,
+        homeTeamId: m.home_team ? teamIdMap.get(m.home_team) ?? null : null,
+        awayTeamId: m.away_team ? teamIdMap.get(m.away_team) ?? null : null,
+        stadium: m.stadium ?? '',
       },
       create: {
         id: m.id,
-        group: m.group_name ?? '',
-        stage: 'GROUP',
-        homeTeamId: teamIdMap.get(m.home_team)!,
-        awayTeamId: teamIdMap.get(m.away_team)!,
+        group: m.group_name ?? null,
+        stage,
+        homeTeamId: m.home_team ? teamIdMap.get(m.home_team) ?? null : null,
+        awayTeamId: m.away_team ? teamIdMap.get(m.away_team) ?? null : null,
+        stadium: m.stadium ?? '',
         startsAt: new Date(m.kickoff_utc),
         status: mapStatus(m.status),
         homeScore: m.home_score,
@@ -63,6 +66,6 @@ export async function seedInitialData() {
     count++
   }
 
-  console.log(`[seed] ${count} group stage matches saved.`)
+  console.log(`[seed] ${count} matches saved.`)
   console.log('[seed] Seed complete.')
 }
