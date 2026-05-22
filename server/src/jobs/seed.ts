@@ -1,6 +1,6 @@
 import 'dotenv/config'
 import { prisma } from '../lib/prisma'
-import { fetchTeams, fetchFixtures, mapStatus, mapStage } from '../services/football-api'
+import { fetchAllMatches, mapStatus, mapStage } from '../services/football-api'
 
 export async function seedInitialData() {
   const matchCount = await prisma.match.count()
@@ -9,50 +9,55 @@ export async function seedInitialData() {
     return
   }
 
-  console.log('[seed] Seeding teams...')
-  const teamsResponse = await fetchTeams()
+  console.log('[seed] Fetching matches from WC2026 API...')
+  const allMatches = await fetchAllMatches()
+  console.log(`[seed] Got ${allMatches.length} total matches.`)
 
-  for (const { team } of teamsResponse) {
+  // Extract unique team names and assign sequential numeric IDs
+  const teamNames = [...new Set([
+    ...allMatches.map(m => m.home_team),
+    ...allMatches.map(m => m.away_team),
+  ])].sort()
+
+  const teamIdMap = new Map<string, number>()
+  teamNames.forEach((name, idx) => teamIdMap.set(name, idx + 1))
+
+  console.log(`[seed] Creating ${teamNames.length} teams...`)
+  for (const name of teamNames) {
+    const id = teamIdMap.get(name)!
+    const match = allMatches.find(m =>
+      (m.home_team === name || m.away_team === name) && m.group_name
+    )
     await prisma.team.upsert({
-      where: { id: team.id },
-      update: { name: team.name },
-      create: { id: team.id, name: team.name, flag: '', group: '' },
+      where: { id },
+      update: { name, group: match?.group_name ?? '' },
+      create: { id, name, flag: '', group: match?.group_name ?? '' },
     })
   }
-  console.log(`[seed] ${teamsResponse.length} teams saved.`)
 
-  console.log('[seed] Seeding fixtures...')
-  const fixtures = await fetchFixtures()
-
+  console.log('[seed] Creating group stage matches...')
   let count = 0
-  for (const f of fixtures) {
-    const stage = mapStage(f.league.round)
+  for (const m of allMatches) {
+    const stage = mapStage(m.round)
     if (stage !== 'GROUP') continue
 
-    const group = f.league.round.replace(/group stage\s*-\s*/i, '').trim()
-
-    await prisma.team.updateMany({
-      where: { id: f.teams.home.id },
-      data: { group },
-    })
-
     await prisma.match.upsert({
-      where: { id: f.fixture.id },
+      where: { id: m.id },
       update: {
-        status: mapStatus(f.fixture.status.short),
-        homeScore: f.goals.home,
-        awayScore: f.goals.away,
+        status: mapStatus(m.status),
+        homeScore: m.home_score,
+        awayScore: m.away_score,
       },
       create: {
-        id: f.fixture.id,
-        group,
+        id: m.id,
+        group: m.group_name ?? '',
         stage: 'GROUP',
-        homeTeamId: f.teams.home.id,
-        awayTeamId: f.teams.away.id,
-        startsAt: new Date(f.fixture.date),
-        status: mapStatus(f.fixture.status.short),
-        homeScore: f.goals.home,
-        awayScore: f.goals.away,
+        homeTeamId: teamIdMap.get(m.home_team)!,
+        awayTeamId: teamIdMap.get(m.away_team)!,
+        startsAt: new Date(m.kickoff_utc),
+        status: mapStatus(m.status),
+        homeScore: m.home_score,
+        awayScore: m.away_score,
       },
     })
     count++

@@ -1,6 +1,6 @@
 import cron from 'node-cron'
 import { prisma } from '../lib/prisma'
-import { fetchLiveFixtures, mapStatus } from '../services/football-api'
+import { fetchLiveMatches, mapStatus } from '../services/football-api'
 import { calculatePoints } from '../services/scoring'
 
 async function hasTodayMatches(): Promise<boolean> {
@@ -37,20 +37,20 @@ async function syncLiveMatches() {
   if (!(await hasTodayMatches())) return
 
   console.log('[sync] Checking live matches...')
-  const liveFixtures = await fetchLiveFixtures()
+  const liveMatches = await fetchLiveMatches()
 
-  for (const f of liveFixtures) {
-    const match = await prisma.match.findUnique({ where: { id: f.fixture.id } })
+  for (const m of liveMatches) {
+    const match = await prisma.match.findUnique({ where: { id: m.id } })
     if (!match) continue
 
-    const status = mapStatus(f.fixture.status.short)
+    const status = mapStatus(m.status)
     await prisma.match.update({
-      where: { id: f.fixture.id },
-      data: { status, homeScore: f.goals.home, awayScore: f.goals.away },
+      where: { id: m.id },
+      data: { status, homeScore: m.home_score, awayScore: m.away_score },
     })
 
-    if (status === 'FINISHED' && f.goals.home !== null && f.goals.away !== null) {
-      await finalizeMatch(f.fixture.id, f.goals.home, f.goals.away)
+    if (status === 'FINISHED' && m.home_score !== null && m.away_score !== null) {
+      await finalizeMatch(m.id, m.home_score, m.away_score)
     }
   }
 }

@@ -1,56 +1,48 @@
 import 'dotenv/config'
 
-const BASE_URL = 'https://v3.football.api-sports.io'
+const BASE_URL = 'https://api.wc2026api.com'
 
 async function apiFetch<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
-    headers: { 'x-apisports-key': process.env.API_FOOTBALL_KEY! },
+    headers: { Authorization: `Bearer ${process.env.WC2026_API_KEY}` },
   })
-  if (!res.ok) throw new Error(`API-Football ${res.status}: ${path}`)
-  const data = await res.json() as { response: T }
-  return data.response
+  if (!res.ok) throw new Error(`WC2026 API ${res.status}: ${path}`)
+  return res.json() as Promise<T>
 }
 
-interface ApiTeam {
-  team: { id: number; name: string }
+export interface WC2026Match {
+  id: number
+  match_number: number
+  round: string
+  group_name: string | null
+  home_team: string
+  away_team: string
+  stadium: string
+  kickoff_utc: string
+  status: string
+  home_score: number | null
+  away_score: number | null
 }
 
-interface ApiFixture {
-  fixture: { id: number; date: string; status: { short: string } }
-  league: { round: string }
-  teams: {
-    home: { id: number }
-    away: { id: number }
-  }
-  goals: { home: number | null; away: number | null }
+export async function fetchAllMatches(): Promise<WC2026Match[]> {
+  return apiFetch<WC2026Match[]>('/matches')
 }
 
-const LEAGUE_ID = () => process.env.FOOTBALL_LEAGUE_ID ?? '1'
-const SEASON = 2026
-
-export async function fetchTeams() {
-  return apiFetch<ApiTeam[]>(`/teams?league=${LEAGUE_ID()}&season=${SEASON}`)
+export async function fetchLiveMatches(): Promise<WC2026Match[]> {
+  return apiFetch<WC2026Match[]>('/matches?status=live')
 }
 
-export async function fetchFixtures() {
-  return apiFetch<ApiFixture[]>(`/fixtures?league=${LEAGUE_ID()}&season=${SEASON}`)
-}
-
-export async function fetchLiveFixtures() {
-  return apiFetch<ApiFixture[]>('/fixtures?live=all')
-}
-
-export function mapStatus(short: string): string {
-  if (['FT', 'AET', 'PEN'].includes(short)) return 'FINISHED'
-  if (['1H', '2H', 'ET', 'P', 'HT', 'BT'].includes(short)) return 'LIVE'
+export function mapStatus(status: string): string {
+  if (status === 'finished') return 'FINISHED'
+  if (status === 'live') return 'LIVE'
   return 'SCHEDULED'
 }
 
 export function mapStage(round: string): string {
   const r = round.toLowerCase()
   if (r.includes('group')) return 'GROUP'
-  if (r.includes('round of 32')) return 'R32'
-  if (r.includes('round of 16')) return 'R16'
+  if (r.includes('32')) return 'R32'
+  if (r.includes('16')) return 'R16'
   if (r.includes('quarter')) return 'QF'
   if (r.includes('semi')) return 'SF'
   if (r.includes('final')) return 'FINAL'
