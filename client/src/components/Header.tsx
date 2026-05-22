@@ -1,10 +1,20 @@
 import { useCurrentUser } from '../hooks/useCurrentUser'
 import { api } from '../lib/api'
 import { useQueryClient } from '@tanstack/react-query'
+import {
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from './ui/AlertDialog'
 
-function getInitials(email: string) {
-  const name = email.split('@')[0]
-  const parts = name.split(/[._-]/)
+function getInitials(name: string): string {
+  const parts = name.trim().split(' ').filter(Boolean)
   if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase()
   return name.substring(0, 2).toUpperCase()
 }
@@ -14,7 +24,6 @@ export function Header() {
   const queryClient = useQueryClient()
 
   async function handleLogout() {
-    if (!confirm('¿Cerrar sesión?')) return
     await api.post('/auth/logout', {})
     queryClient.clear()
     window.location.href = '/login'
@@ -31,15 +40,28 @@ export function Header() {
       </div>
 
       {user && (
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 bg-bg-surface2 border border-border rounded-full px-3 py-1 hover:border-accent/40 transition-colors"
-        >
-          <div className="w-7 h-7 rounded-full bg-accent flex items-center justify-center text-xs font-bold">
-            {getInitials(user.email)}
-          </div>
-          <span className="text-xs text-muted">{user.name}</span>
-        </button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <button className="flex items-center gap-2 bg-bg-surface2 border border-border rounded-full px-3 py-1 hover:border-accent/40 transition-colors">
+              <div className="w-7 h-7 rounded-full bg-accent flex items-center justify-center text-xs font-bold">
+                {getInitials(user.name)}
+              </div>
+              <span className="text-xs text-muted">{user.name}</span>
+            </button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>¿Cerrar sesión?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Vas a salir del prode. Podés volver a ingresar en cualquier momento con tu email.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={handleLogout}>Cerrar sesión</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       )}
     </header>
   )
