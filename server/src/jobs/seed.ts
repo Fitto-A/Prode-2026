@@ -13,11 +13,11 @@ export async function seedInitialData() {
   const allMatches = await fetchAllMatches()
   console.log(`[seed] Got ${allMatches.length} total matches.`)
 
-  // Extract unique team names and assign sequential numeric IDs
+  // Extract unique team names — filter nulls (knockout placeholders like "TBD")
   const teamNames = [...new Set([
     ...allMatches.map(m => m.home_team),
     ...allMatches.map(m => m.away_team),
-  ])].sort()
+  ])].filter((name): name is string => !!name).sort()
 
   const teamIdMap = new Map<string, number>()
   teamNames.forEach((name, idx) => teamIdMap.set(name, idx + 1))
