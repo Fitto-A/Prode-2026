@@ -24,11 +24,16 @@ authRouter.post('/magic-link', async (req, res, next) => {
       return
     }
 
-    await prisma.user.upsert({
-      where: { email },
-      update: {},
-      create: { email, name: name?.trim() || email.split('@')[0] },
-    })
+    const existingUser = await prisma.user.findUnique({ where: { email } })
+
+    if (!existingUser) {
+      const trimmedName = name?.trim()
+      if (!trimmedName) {
+        res.json({ ok: false, requiresName: true })
+        return
+      }
+      await prisma.user.create({ data: { email, name: trimmedName } })
+    }
 
     const token = crypto.randomBytes(32).toString('hex')
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000)

@@ -50,6 +50,36 @@ describe('POST /auth/magic-link', () => {
   })
 })
 
+describe('POST /auth/magic-link — smart registration', () => {
+  it('returns requiresName:true for unknown email without name', async () => {
+    const res = await request(app)
+      .post('/auth/magic-link')
+      .send({ email: 'nuevo@grupoveraz.com.ar' })
+    expect(res.status).toBe(200)
+    expect(res.body.requiresName).toBe(true)
+    expect(res.body.ok).toBe(false)
+  })
+
+  it('creates user and sends link when name provided for new user', async () => {
+    const res = await request(app)
+      .post('/auth/magic-link')
+      .send({ email: 'nuevo2@grupoveraz.com.ar', name: 'Juan Pérez' })
+    expect(res.status).toBe(200)
+    expect(res.body.ok).toBe(true)
+    expect(res.body.requiresName).toBeUndefined()
+  })
+
+  it('sends link without name for existing user', async () => {
+    await prisma.user.create({ data: { email: 'existente@grupoveraz.com.ar', name: 'Ana García' } })
+    const res = await request(app)
+      .post('/auth/magic-link')
+      .send({ email: 'existente@grupoveraz.com.ar' })
+    expect(res.status).toBe(200)
+    expect(res.body.ok).toBe(true)
+    expect(res.body.requiresName).toBeUndefined()
+  })
+})
+
 describe('GET /auth/verify', () => {
   it('redirects to login with error=expired for unknown token', async () => {
     const res = await request(app).get('/auth/verify?token=nonexistent')
