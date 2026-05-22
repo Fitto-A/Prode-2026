@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import { prisma } from '../lib/prisma'
 import { fetchAllMatches, mapStatus, mapStage } from '../services/football-api'
+import { getFlagUrl } from '../lib/teamFlags'
 
 export async function seedInitialData() {
   const matchCount = await prisma.match.count()
@@ -29,8 +30,8 @@ export async function seedInitialData() {
     )
     await prisma.team.upsert({
       where: { id },
-      update: { name, group: match?.group_name ?? '' },
-      create: { id, name, flag: '', group: match?.group_name ?? '' },
+      update: { name, flag: getFlagUrl(name), group: match?.group_name ?? '' },
+      create: { id, name, flag: getFlagUrl(name), group: match?.group_name ?? '' },
     })
   }
 
