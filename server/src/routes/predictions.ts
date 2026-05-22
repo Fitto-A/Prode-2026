@@ -19,7 +19,7 @@ predictionsRouter.get('/me', requireAuth, async (req: AuthRequest, res, next) =>
 
 predictionsRouter.post('/:matchId', requireAuth, async (req: AuthRequest, res, next) => {
   try {
-    const matchId = parseInt(req.params.matchId)
+    const matchId = parseInt(req.params.matchId as string)
     const { homeScore, awayScore } = req.body
 
     if (typeof homeScore !== 'number' || typeof awayScore !== 'number') {
