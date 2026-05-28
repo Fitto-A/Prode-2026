@@ -5,6 +5,7 @@ import { Login } from './pages/Login'
 import { Predictions } from './pages/Predictions'
 import { Leaderboard } from './pages/Leaderboard'
 import { Scoring } from './pages/Scoring'
+import { Knockout } from './pages/Knockout'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -22,6 +23,7 @@ export default function App() {
             <Route path="/predictions" element={<Predictions />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
             <Route path="/scoring" element={<Scoring />} />
+            <Route path="/knockout" element={<Knockout />} />
             <Route path="/" element={<Navigate to="/predictions" replace />} />
           </Route>
         </Routes>

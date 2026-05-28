@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 
 const TABS = [
   { to: '/predictions', label: '📋 Mis Pronósticos' },
+  { to: '/knockout', label: '⚔️ Eliminatorias' },
   { to: '/leaderboard', label: '🏆 Tabla General' },
   { to: '/scoring', label: 'ℹ️ Puntuación' },
 ]

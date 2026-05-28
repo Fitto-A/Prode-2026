@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Header } from '../components/Header'
 import { NavTabs } from '../components/NavTabs'
 import { MatchCard } from '../components/MatchCard'
@@ -5,24 +6,45 @@ import { useMatches } from '../hooks/useMatches'
 import { usePredictions } from '../hooks/usePredictions'
 import type { Match } from '../lib/types'
 
-function groupByGroup(matches: Match[]): Record<string, Match[]> {
-  return matches.reduce((acc, m) => {
-    const g = m.group ?? 'Eliminatorias'
+type SortMode = 'group' | 'date'
+
+function groupByGroup(matches: Match[]): [string, Match[]][] {
+  const map = matches.reduce((acc, m) => {
+    const g = m.group ?? 'Sin grupo'
     acc[g] = [...(acc[g] ?? []), m]
     return acc
   }, {} as Record<string, Match[]>)
+  return Object.entries(map).sort(([a], [b]) => a.localeCompare(b))
+}
+
+function groupByDate(matches: Match[]): [string, Match[]][] {
+  const sorted = [...matches].sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+  const map = sorted.reduce((acc, m) => {
+    const key = new Date(m.startsAt).toLocaleDateString('es-AR', {
+      weekday: 'long', day: 'numeric', month: 'long',
+    })
+    acc[key] = [...(acc[key] ?? []), m]
+    return acc
+  }, {} as Record<string, Match[]>)
+  return Object.entries(map)
 }
 
 export function Predictions() {
   const { data: matches = [], isLoading: loadingMatches } = useMatches()
   const { data: predictions = [], savePrediction, isSaving } = usePredictions()
+  const [activeGroup, setActiveGroup] = useState<string | null>(null)
+  const [sortMode, setSortMode] = useState<SortMode>('group')
 
   const predMap = Object.fromEntries(predictions.map(p => [p.matchId, p]))
   const totalPoints = predictions.reduce((sum, p) => sum + (p.points ?? 0), 0)
   const predicted = predictions.length
   const evaluated = predictions.filter(p => p.points !== null).length
 
-  const grouped = groupByGroup(matches)
+  const groups = [...new Set(matches.map(m => m.group).filter(Boolean))].sort() as string[]
+
+  const sections = sortMode === 'date'
+    ? groupByDate(matches)
+    : groupByGroup(activeGroup ? matches.filter(m => m.group === activeGroup) : matches)
 
   return (
     <div className="min-h-screen bg-bg">
@@ -42,19 +64,70 @@ export function Predictions() {
           ))}
         </div>
 
+        <div className="flex items-center justify-between mb-4 gap-3">
+          <div className="flex gap-2 flex-wrap flex-1">
+            {sortMode === 'group' && groups.length > 0 && (
+              <>
+                <button
+                  onClick={() => setActiveGroup(null)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                    activeGroup === null
+                      ? 'bg-accent border-accent text-white'
+                      : 'border-border text-muted hover:border-accent/40'
+                  }`}
+                >
+                  Todos
+                </button>
+                {groups.map(g => (
+                  <button
+                    key={g}
+                    onClick={() => setActiveGroup(activeGroup === g ? null : g)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                      activeGroup === g
+                        ? 'bg-accent border-accent text-white'
+                        : 'border-border text-muted hover:border-accent/40'
+                    }`}
+                  >
+                    {g}
+                  </button>
+                ))}
+              </>
+            )}
+          </div>
+
+          <div className="flex bg-bg-surface border border-border rounded-lg p-0.5 flex-shrink-0">
+            <button
+              onClick={() => setSortMode('group')}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                sortMode === 'group' ? 'bg-accent text-white' : 'text-muted hover:text-white'
+              }`}
+            >
+              Por grupo
+            </button>
+            <button
+              onClick={() => setSortMode('date')}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                sortMode === 'date' ? 'bg-accent text-white' : 'text-muted hover:text-white'
+              }`}
+            >
+              Por fecha
+            </button>
+          </div>
+        </div>
+
         {loadingMatches ? (
           <p className="text-muted text-sm text-center py-12">Cargando partidos...</p>
         ) : (
-          Object.entries(grouped).sort().map(([group, groupMatches]) => (
-            <div key={group} className="mb-6">
+          sections.map(([label, sectionMatches]) => (
+            <div key={label} className="mb-6">
               <div className="flex items-center gap-3 mb-3">
                 <span className="text-xs font-semibold text-muted uppercase tracking-widest">
-                  Grupo {group}
+                  {sortMode === 'group' ? `Grupo ${label}` : label}
                 </span>
                 <div className="flex-1 h-px bg-border" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {groupMatches.map(match => (
+                {sectionMatches.map(match => (
                   <MatchCard
                     key={match.id}
                     match={match}

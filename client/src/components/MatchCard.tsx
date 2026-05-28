@@ -41,6 +41,7 @@ export function MatchCard({ match, prediction, onSave, isSaving }: Props) {
   const locked = isLocked(match)
   const hasPrediction = prediction !== undefined
   const hasResult = match.homeScore !== null && match.awayScore !== null
+  const teamsUnknown = !match.homeTeam || !match.awayTeam
   const pts = prediction?.points
 
   const matchDate = new Date(match.startsAt).toLocaleDateString('es-AR', {
@@ -58,7 +59,7 @@ export function MatchCard({ match, prediction, onSave, isSaving }: Props) {
     <div className={`bg-bg-surface border rounded-xl p-4 transition-colors ${hasPrediction ? 'border-accent/30' : 'border-border hover:border-white/15'}`}>
       <div className="flex justify-between items-center mb-3">
         <span className="text-[11px] text-muted uppercase tracking-widest">
-          Grupo {match.group} · {matchDate}
+          {match.group ? `Grupo ${match.group} · ` : ''}{matchDate}
         </span>
         {hasResult ? (
           <span className="text-[11px] text-muted">
@@ -92,7 +93,7 @@ export function MatchCard({ match, prediction, onSave, isSaving }: Props) {
             placeholder="–"
             value={home}
             onChange={e => setHome(e.target.value)}
-            disabled={locked || hasResult}
+            disabled={locked || hasResult || teamsUnknown}
             className="w-11 h-10 bg-bg-surface2 border border-border rounded-lg text-center text-lg font-bold outline-none focus:border-accent transition-colors disabled:opacity-40"
           />
           <span className="text-muted text-sm font-medium">–</span>
@@ -103,7 +104,7 @@ export function MatchCard({ match, prediction, onSave, isSaving }: Props) {
             placeholder="–"
             value={away}
             onChange={e => setAway(e.target.value)}
-            disabled={locked || hasResult}
+            disabled={locked || hasResult || teamsUnknown}
             className="w-11 h-10 bg-bg-surface2 border border-border rounded-lg text-center text-lg font-bold outline-none focus:border-accent transition-colors disabled:opacity-40"
           />
         </div>
@@ -114,7 +115,7 @@ export function MatchCard({ match, prediction, onSave, isSaving }: Props) {
         </span>
       </div>
 
-      {!locked && !hasResult && (
+      {!locked && !hasResult && !teamsUnknown && (
         <button
           onClick={handleSave}
           disabled={isSaving || home === '' || away === ''}
