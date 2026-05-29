@@ -31,9 +31,6 @@ export function Header() {
 
     return (
         <header className="bg-bg-surface border-b border-border px-6 py-3 flex items-center justify-between sticky top-0 z-50">
-            <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1 text-yellow-400 text-lg select-none">
-                ★ ★ ★
-            </div>
             <div className="flex items-center gap-3">
                 <img src="/LogoGrupoVeraz.ico" alt="Grupo Veraz" className="h-9 w-auto object-contain" />
                 <div>
@@ -43,7 +40,12 @@ export function Header() {
             </div>
 
             {user && (
-                <AlertDialog>
+                <div className="flex items-center gap-3">
+                    <div className="flex flex-col items-center select-none">
+                        <span className="flex items-center gap-1 text-yellow-400 text-lg leading-none">★ ★ ★</span>
+                        <img src="/Argentina.webp" alt="Argentina" className="h-3.5 w-auto mt-0.5 rounded-sm" />
+                    </div>
+                    <AlertDialog>
                     <AlertDialogTrigger asChild>
                         <button className="flex items-center gap-2 bg-bg-surface2 border border-border rounded-full px-3 py-1 hover:border-accent/40 transition-colors">
                             <div className="w-7 h-7 rounded-full bg-accent flex items-center justify-center text-xs font-bold">
@@ -65,6 +67,7 @@ export function Header() {
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
+                </div>
             )}
         </header>
     );
