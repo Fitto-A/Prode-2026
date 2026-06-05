@@ -2,9 +2,14 @@ node_modules/
 dist/
 .env
 .env.test
+.env*
 *.log
 build/
 coverage/
 .env.local
 .env.*.local
 .claude/
+client/src/
+client/node_modules/
+server.zip
+dist.zip
