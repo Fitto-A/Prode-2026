@@ -5,9 +5,12 @@ import logoUrl from '../../assets/LogoVeraz_Negativo.png';
 
 type Step = 'email' | 'name' | 'sent';
 
+const ESTABLECIMIENTOS = ['Mar del Plata', 'Rawson', 'Puerto Deseado'];
+
 export function Login() {
     const [email, setEmail] = useState('');
     const [name, setName] = useState('');
+    const [establecimiento, setEstablecimiento] = useState('');
     const [step, setStep] = useState<Step>('email');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -20,7 +23,10 @@ export function Login() {
         setLoading(true);
         setError('');
         try {
-            const body = step === 'name' ? { email, name } : { email };
+            const body =
+                step === 'name'
+                    ? { email, name, establecimiento }
+                    : { email };
             const data = await api.post<{ ok: boolean; requiresName?: boolean }>('/auth/magic-link', body);
             if (data.requiresName) {
                 setStep('name');
@@ -70,6 +76,7 @@ export function Login() {
                             onClick={() => {
                                 setStep('email');
                                 setName('');
+                                setEstablecimiento('');
                             }}
                             className="text-accent text-sm mt-4"
                         >
@@ -79,8 +86,10 @@ export function Login() {
                 ) : (
                     <form onSubmit={handleSubmit} className="space-y-3 text-left">
                         {step === 'name' && (
-                            <div className="space-y-1">
-                                <p className="text-sm text-center mb-3">Primera vez en el prode. ¿Cuál es tu nombre?</p>
+                            <div className="space-y-4">
+                                <p className="text-sm text-center mb-3">
+                                    Primera vez en el prode. ¿Cuál es tu nombre?
+                                </p>
                                 <input
                                     type="text"
                                     placeholder="Tu nombre completo"
@@ -90,6 +99,27 @@ export function Login() {
                                     autoFocus
                                     className="w-full bg-bg-surface2 border border-border rounded-lg px-4 py-3 text-sm outline-none focus:border-accent transition-colors placeholder:text-muted"
                                 />
+                                <div className="space-y-2">
+                                    <p className="text-xs text-muted text-center uppercase tracking-widest">
+                                        ¿De qué establecimiento sos?
+                                    </p>
+                                    <div className="flex flex-wrap gap-2 justify-center">
+                                        {ESTABLECIMIENTOS.map((est) => (
+                                            <button
+                                                key={est}
+                                                type="button"
+                                                onClick={() => setEstablecimiento(est)}
+                                                className={`px-4 py-2 rounded-lg text-sm font-semibold border transition-colors ${
+                                                    establecimiento === est
+                                                        ? 'bg-accent border-accent text-white'
+                                                        : 'border-border text-muted hover:border-accent/40'
+                                                }`}
+                                            >
+                                                {est}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
                             </div>
                         )}
 
@@ -107,7 +137,11 @@ export function Login() {
 
                         <button
                             type="submit"
-                            disabled={loading || !email || (step === 'name' && !name.trim())}
+                            disabled={
+                                loading ||
+                                !email ||
+                                (step === 'name' && (!name.trim() || !establecimiento))
+                            }
                             className="w-full bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg py-3 transition-colors text-sm"
                         >
                             {loading
@@ -123,6 +157,7 @@ export function Login() {
                                 onClick={() => {
                                     setStep('email');
                                     setName('');
+                                    setEstablecimiento('');
                                     setError('');
                                 }}
                                 className="w-full text-accent text-sm"
