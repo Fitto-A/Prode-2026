@@ -9,9 +9,11 @@ export const authRouter = Router()
 const getAllowedDomains = () =>
   (process.env.ALLOWED_DOMAINS ?? 'grupoveraz.com.ar').split(',').map(d => d.trim())
 
+const ESTABLECIMIENTOS = ['Mar del Plata', 'Rawson', 'Puerto Deseado']
+
 authRouter.post('/magic-link', async (req, res, next) => {
   try {
-    const { email, name } = req.body
+    const { email, name, establecimiento } = req.body
 
     if (!email || typeof email !== 'string') {
       res.status(400).json({ error: 'Email requerido' })
@@ -32,7 +34,11 @@ authRouter.post('/magic-link', async (req, res, next) => {
         res.json({ ok: false, requiresName: true })
         return
       }
-      await prisma.user.create({ data: { email, name: trimmedName } })
+      if (!establecimiento || !ESTABLECIMIENTOS.includes(establecimiento)) {
+        res.status(400).json({ error: 'Establecimiento inválido' })
+        return
+      }
+      await prisma.user.create({ data: { email, name: trimmedName, establecimiento } })
     }
 
     const token = crypto.randomBytes(32).toString('hex')
