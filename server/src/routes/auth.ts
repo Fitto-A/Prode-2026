@@ -34,7 +34,7 @@ authRouter.post('/magic-link', async (req, res, next) => {
         res.json({ ok: false, requiresName: true })
         return
       }
-      if (!establecimiento || !ESTABLECIMIENTOS.includes(establecimiento)) {
+      if (!establecimiento || typeof establecimiento !== 'string' || !ESTABLECIMIENTOS.includes(establecimiento)) {
         res.status(400).json({ error: 'Establecimiento inválido' })
         return
       }

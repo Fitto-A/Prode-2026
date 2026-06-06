@@ -84,6 +84,10 @@ describe('POST /auth/magic-link — smart registration', () => {
     expect(res.status).toBe(200)
     expect(res.body.ok).toBe(true)
     expect(res.body.requiresName).toBeUndefined()
+
+    const user = await prisma.user.findUnique({ where: { email: 'nuevo2@grupoveraz.com.ar' } })
+    expect(user).not.toBeNull()
+    expect(user!.establecimiento).toBe('Puerto Deseado')
   })
 
   it('sends link without name or establecimiento for existing user', async () => {
