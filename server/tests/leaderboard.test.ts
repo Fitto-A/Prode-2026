@@ -62,6 +62,21 @@ describe('GET /leaderboard', () => {
     expect(res.body[0].name).toBe('LB Test')
     expect(res.body[0].predictedCount).toBe(1)
   })
+
+  it('includes establecimiento in each entry', async () => {
+    // userId viene del beforeEach del describe
+    await prisma.user.update({
+      where: { id: userId },
+      data: { establecimiento: 'Rawson' },
+    })
+
+    const res = await request(app)
+      .get('/leaderboard')
+      .set('Cookie', makeAuthCookie(userId))
+
+    expect(res.status).toBe(200)
+    expect(res.body[0].establecimiento).toBe('Rawson')
+  })
 })
 
 describe('GET /users/me', () => {

@@ -15,7 +15,7 @@ leaderboardRouter.get('/', requireAuth, async (_req, res, next) => {
     const userIds = grouped.map(r => r.userId)
     const users = await prisma.user.findMany({
       where: { id: { in: userIds } },
-      select: { id: true, name: true, email: true },
+      select: { id: true, name: true, email: true, establecimiento: true },
     })
 
     const userMap = Object.fromEntries(users.map(u => [u.id, u]))
@@ -25,6 +25,7 @@ leaderboardRouter.get('/', requireAuth, async (_req, res, next) => {
         userId: r.userId,
         name: userMap[r.userId]?.name ?? '',
         email: userMap[r.userId]?.email ?? '',
+        establecimiento: userMap[r.userId]?.establecimiento ?? null,
         totalPoints: r._sum.points ?? 0,
         predictedCount: r._count.id,
       }))
