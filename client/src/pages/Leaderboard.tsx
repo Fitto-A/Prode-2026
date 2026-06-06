@@ -50,7 +50,9 @@ export function Leaderboard() {
                         </span>
                       )}
                     </div>
-                    <div className="text-xs text-muted">{entry.email}</div>
+                    {entry.establecimiento && (
+                      <div className="text-xs text-muted">{entry.establecimiento}</div>
+                    )}
                   </div>
                   <div className="text-xs text-muted text-right">{entry.predictedCount}</div>
                   <div className="font-display text-xl text-accent font-bold text-right">

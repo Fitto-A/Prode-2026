@@ -36,6 +36,7 @@ export interface LeaderboardEntry {
   userId: string
   name: string
   email: string
+  establecimiento: string | null
   totalPoints: number
   predictedCount: number
 }
