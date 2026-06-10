@@ -10,6 +10,9 @@ const POS_COLORS = ['text-yellow-400', 'text-slate-300', 'text-orange-400']
 const ESTABLECIMIENTOS = ['Mar del Plata', 'Rawson', 'Puerto Deseado']
 
 function RankingTable({ entries, meId }: { entries: LeaderboardEntry[]; meId?: string }) {
+  const maxExact = entries.length > 0 ? Math.max(...entries.map(e => e.exactCount)) : 0
+  const hasExactLeader = maxExact > 0
+
   return (
     <div className="bg-bg-surface border border-border rounded-xl overflow-hidden">
       <div className="grid grid-cols-[48px_1fr_80px_80px] px-4 py-3 text-[11px] text-muted uppercase tracking-widest border-b border-border">
@@ -21,6 +24,7 @@ function RankingTable({ entries, meId }: { entries: LeaderboardEntry[]; meId?: s
 
       {entries.map((entry, i) => {
         const isMe = entry.userId === meId
+        const isExactLeader = hasExactLeader && entry.exactCount === maxExact
         return (
           <div
             key={entry.userId}
@@ -32,11 +36,16 @@ function RankingTable({ entries, meId }: { entries: LeaderboardEntry[]; meId?: s
               {i < 3 ? MEDALS[i] : i + 1}
             </div>
             <div>
-              <div className="text-sm font-medium flex items-center gap-2">
+              <div className="text-sm font-medium flex items-center gap-2 flex-wrap">
                 {entry.name}
                 {isMe && (
                   <span className="text-[10px] bg-accent/15 text-accent px-2 py-0.5 rounded-full font-semibold">
                     Vos
+                  </span>
+                )}
+                {isExactLeader && (
+                  <span className="text-[10px] bg-orange-500/15 text-orange-400 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
+                    🎯 {entry.exactCount} exacto{entry.exactCount !== 1 ? 's' : ''}
                   </span>
                 )}
               </div>

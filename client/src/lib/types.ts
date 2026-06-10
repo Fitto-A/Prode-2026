@@ -40,4 +40,5 @@ export interface LeaderboardEntry {
   establecimiento: string | null
   totalPoints: number
   predictedCount: number
+  exactCount: number
 }

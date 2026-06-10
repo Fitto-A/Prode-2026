@@ -54,8 +54,8 @@ export function mapStage(round: string): string {
   if (r.includes('group')) return 'GROUP'
   if (r.includes('32')) return 'R32'
   if (r.includes('16')) return 'R16'
-  if (r.includes('quarter')) return 'QF'
-  if (r.includes('semi')) return 'SF'
+  if (r === 'qf' || r.includes('quarter')) return 'QF'
+  if (r === 'sf' || r.includes('semi')) return 'SF'
   if (r.includes('third') || r.includes('3rd') || r.includes('place')) return '3RD'
   if (r.includes('final')) return 'FINAL'
   console.warn(`[mapStage] Unknown round: "${round}", defaulting to GROUP`)
