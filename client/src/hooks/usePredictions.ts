@@ -15,6 +15,7 @@ export function usePredictions() {
       api.post<Prediction>(`/predictions/${matchId}`, { homeScore, awayScore }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['predictions'] })
+      queryClient.invalidateQueries({ queryKey: ['leaderboard'] })
     },
   })
 

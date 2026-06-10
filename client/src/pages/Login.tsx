@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { CircleCheckBig } from 'lucide-react';
 import { api } from '../lib/api';
 import logoUrl from '../../assets/LogoVeraz_Negativo.png';
 
@@ -23,10 +24,7 @@ export function Login() {
         setLoading(true);
         setError('');
         try {
-            const body =
-                step === 'name'
-                    ? { email, name, establecimiento }
-                    : { email };
+            const body = step === 'name' ? { email, name, establecimiento } : { email };
             const data = await api.post<{ ok: boolean; requiresName?: boolean }>('/auth/magic-link', body);
             if (data.requiresName) {
                 setStep('name');
@@ -87,22 +85,22 @@ export function Login() {
                     <form onSubmit={handleSubmit} className="space-y-3 text-left">
                         {step === 'name' && (
                             <div className="space-y-4">
-                                <p className="text-sm text-center mb-3">
-                                    Primera vez en el prode. ¿Cuál es tu nombre?
-                                </p>
-                                <input
-                                    type="text"
-                                    placeholder="Tu nombre completo"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    required
-                                    autoFocus
-                                    className="w-full bg-bg-surface2 border border-border rounded-lg px-4 py-3 text-sm outline-none focus:border-accent transition-colors placeholder:text-muted"
-                                />
-                                <div className="space-y-2">
-                                    <p className="text-xs text-muted text-center uppercase tracking-widest">
-                                        ¿De qué establecimiento sos?
+                                <span className="flex flex-col items-center justify-center space-y-2">
+                                    <p className="text-sm text-center font-semibold">
+                                        Primera vez en el prode. ¿Cuál es tu nombre?
                                     </p>
+                                    <input
+                                        type="text"
+                                        placeholder="Tu nombre completo"
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                        required
+                                        autoFocus
+                                        className="w-full bg-bg-surface2 border border-border rounded-lg px-4 py-3 text-sm outline-none focus:border-accent transition-colors placeholder:text-muted"
+                                    />
+                                </span>
+                                <span className="flex flex-col items-center justify-center space-y-2">
+                                    <p className="text-sm text-center font-semibold">¿De qué establecimiento sos?</p>
                                     <div className="flex flex-wrap gap-2 justify-center">
                                         {ESTABLECIMIENTOS.map((est) => (
                                             <button
@@ -119,7 +117,7 @@ export function Login() {
                                             </button>
                                         ))}
                                     </div>
-                                </div>
+                                </span>
                             </div>
                         )}
 
@@ -137,18 +135,20 @@ export function Login() {
 
                         <button
                             type="submit"
-                            disabled={
-                                loading ||
-                                !email ||
-                                (step === 'name' && (!name.trim() || !establecimiento))
-                            }
+                            disabled={loading || !email || (step === 'name' && (!name.trim() || !establecimiento))}
                             className="w-full bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg py-3 transition-colors text-sm"
                         >
-                            {loading
-                                ? 'Enviando...'
-                                : step === 'name'
-                                  ? '⚡ Confirmar y entrar'
-                                  : '⚡ Ingresar al Prode'}
+                            {loading ? (
+                                'Enviando...'
+                            ) : step === 'name' ? (
+                                <span className="flex items-center justify-center">
+                                    <CircleCheckBig size={18} className="inline mr-1.5" /> CONFIRMAR Y ENTRAR
+                                </span>
+                            ) : (
+                                <span className="flex items-center justify-center">
+                                    <CircleCheckBig size={18} className="inline mr-1.5" /> INGRESAR AL PRODE
+                                </span>
+                            )}
                         </button>
 
                         {step === 'name' && (

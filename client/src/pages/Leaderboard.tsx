@@ -2,9 +2,64 @@ import { Header } from '../components/Header'
 import { NavTabs } from '../components/NavTabs'
 import { useLeaderboard } from '../hooks/useLeaderboard'
 import { useCurrentUser } from '../hooks/useCurrentUser'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '../components/ui/Tabs'
+import type { LeaderboardEntry } from '../lib/types'
 
 const MEDALS = ['🥇', '🥈', '🥉']
 const POS_COLORS = ['text-yellow-400', 'text-slate-300', 'text-orange-400']
+const ESTABLECIMIENTOS = ['Mar del Plata', 'Rawson', 'Puerto Deseado']
+
+function RankingTable({ entries, meId }: { entries: LeaderboardEntry[]; meId?: string }) {
+  return (
+    <div className="bg-bg-surface border border-border rounded-xl overflow-hidden">
+      <div className="grid grid-cols-[48px_1fr_80px_80px] px-4 py-3 text-[11px] text-muted uppercase tracking-widest border-b border-border">
+        <div>#</div>
+        <div>Participante</div>
+        <div className="text-right">Pronóst.</div>
+        <div className="text-right">Puntos</div>
+      </div>
+
+      {entries.map((entry, i) => {
+        const isMe = entry.userId === meId
+        return (
+          <div
+            key={entry.userId}
+            className={`grid grid-cols-[48px_1fr_80px_80px] px-4 py-3 items-center border-b border-border last:border-0 transition-colors ${
+              isMe ? 'bg-accent/5' : 'hover:bg-bg-surface2'
+            }`}
+          >
+            <div className={`font-display text-xl font-bold ${POS_COLORS[i] ?? 'text-muted'}`}>
+              {i < 3 ? MEDALS[i] : i + 1}
+            </div>
+            <div>
+              <div className="text-sm font-medium flex items-center gap-2">
+                {entry.name}
+                {isMe && (
+                  <span className="text-[10px] bg-accent/15 text-accent px-2 py-0.5 rounded-full font-semibold">
+                    Vos
+                  </span>
+                )}
+              </div>
+              <div className="text-xs text-muted">
+                {entry.email}{entry.establecimiento ? ` · ${entry.establecimiento}` : ''}
+              </div>
+            </div>
+            <div className="text-xs text-muted text-right">{entry.predictedCount}</div>
+            <div className="font-display text-xl text-accent font-bold text-right">
+              {entry.totalPoints}
+            </div>
+          </div>
+        )
+      })}
+
+      {entries.length === 0 && (
+        <div className="py-12 text-center text-muted text-sm">
+          Aún no hay pronósticos registrados.
+        </div>
+      )}
+    </div>
+  )
+}
 
 export function Leaderboard() {
   const { data: entries = [], isLoading } = useLeaderboard()
@@ -21,53 +76,27 @@ export function Leaderboard() {
         {isLoading ? (
           <p className="text-muted text-sm text-center py-12">Cargando...</p>
         ) : (
-          <div className="bg-bg-surface border border-border rounded-xl overflow-hidden">
-            <div className="grid grid-cols-[48px_1fr_80px_80px] px-4 py-3 text-[11px] text-muted uppercase tracking-widest border-b border-border">
-              <div>#</div>
-              <div>Participante</div>
-              <div className="text-right">Pronóst.</div>
-              <div className="text-right">Puntos</div>
-            </div>
+          <Tabs defaultValue="general">
+            <TabsList className="w-full">
+              <TabsTrigger value="general">General</TabsTrigger>
+              {ESTABLECIMIENTOS.map((est) => (
+                <TabsTrigger key={est} value={est}>{est}</TabsTrigger>
+              ))}
+            </TabsList>
 
-            {entries.map((entry, i) => {
-              const isMe = entry.userId === me?.id
-              return (
-                <div
-                  key={entry.userId}
-                  className={`grid grid-cols-[48px_1fr_80px_80px] px-4 py-3 items-center border-b border-border last:border-0 transition-colors ${
-                    isMe ? 'bg-accent/5' : 'hover:bg-bg-surface2'
-                  }`}
-                >
-                  <div className={`font-display text-xl font-bold ${POS_COLORS[i] ?? 'text-muted'}`}>
-                    {i < 3 ? MEDALS[i] : i + 1}
-                  </div>
-                  <div>
-                    <div className="text-sm font-medium flex items-center gap-2">
-                      {entry.name}
-                      {isMe && (
-                        <span className="text-[10px] bg-accent/15 text-accent px-2 py-0.5 rounded-full font-semibold">
-                          Vos
-                        </span>
-                      )}
-                    </div>
-                    {entry.establecimiento && (
-                      <div className="text-xs text-muted">{entry.establecimiento}</div>
-                    )}
-                  </div>
-                  <div className="text-xs text-muted text-right">{entry.predictedCount}</div>
-                  <div className="font-display text-xl text-accent font-bold text-right">
-                    {entry.totalPoints}
-                  </div>
-                </div>
-              )
-            })}
+            <TabsContent value="general">
+              <RankingTable entries={entries} meId={me?.id} />
+            </TabsContent>
 
-            {entries.length === 0 && (
-              <div className="py-12 text-center text-muted text-sm">
-                Aún no hay pronósticos registrados.
-              </div>
-            )}
-          </div>
+            {ESTABLECIMIENTOS.map((est) => (
+              <TabsContent key={est} value={est}>
+                <RankingTable
+                  entries={entries.filter((e) => e.establecimiento === est)}
+                  meId={me?.id}
+                />
+              </TabsContent>
+            ))}
+          </Tabs>
         )}
       </main>
     </div>

@@ -8,7 +8,7 @@ usersRouter.get('/me', requireAuth, async (req: AuthRequest, res, next) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.userId! },
-      select: { id: true, email: true, name: true },
+      select: { id: true, email: true, name: true, establecimiento: true },
     })
     if (!user) {
       res.status(404).json({ error: 'Usuario no encontrado' })

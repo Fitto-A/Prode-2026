@@ -11,7 +11,9 @@
     "build": "tsc",
     "test": "vitest run",
     "test:watch": "vitest",
-    "simulate:groups": "ts-node --transpile-only scripts/simulate-groups.ts"
+    "simulate:groups": "ts-node --transpile-only scripts/simulate-groups.ts",
+    "reset:data": "ts-node --transpile-only scripts/reset-data.ts",
+    "delete:user": "ts-node --transpile-only scripts/delete-user.ts"
   },
   "keywords": [],
   "author": "",

@@ -1,5 +1,6 @@
 import { Header } from '../components/Header'
 import { NavTabs } from '../components/NavTabs'
+import premiosUrl from '../../assets/Prode2026_premios.jpeg'
 
 const POINTS = [
   { label: 'Resultado exacto', desc: 'Ej: pronosticás 2-1, termina 2-1', pts: 5, color: 'text-yellow-400' },
@@ -50,6 +51,13 @@ export function Scoring() {
             Los pronósticos se cierran <strong className="text-white">1 hora antes</strong> del inicio de cada partido.
             Podés seguir cargando otros partidos mientras ese ya esté bloqueado.
           </p>
+        </div>
+
+        <div className="bg-bg-surface border border-border rounded-xl overflow-hidden">
+          <div className="px-4 py-3 border-b border-border">
+            <p className="text-sm font-semibold">🏅 Premios</p>
+          </div>
+          <img src={premiosUrl} alt="Premios del Prode 2026" className="w-full object-contain" />
         </div>
       </main>
     </div>

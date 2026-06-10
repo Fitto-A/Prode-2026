@@ -40,7 +40,7 @@ function groupByDate(matches: Match[]): [string, Match[]][] {
 
 export function Predictions() {
     const { data: matches = [], isLoading: loadingMatches } = useMatches();
-    const { data: predictions = [], savePrediction, isSaving } = usePredictions();
+    const { data: predictions = [], isLoading: loadingPredictions, savePrediction, isSaving } = usePredictions();
     const [activeGroup, setActiveGroup] = useState<string | null>(null);
     const [sortMode, setSortMode] = useState<SortMode>('group');
 
@@ -125,7 +125,7 @@ export function Predictions() {
                     </div>
                 </div>
 
-                {loadingMatches ? (
+                {loadingMatches || loadingPredictions ? (
                     <p className="text-muted text-sm text-center py-12">Cargando partidos...</p>
                 ) : (
                     sections.map(([label, sectionMatches]) => {

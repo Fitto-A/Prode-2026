@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Match, Prediction } from '../lib/types';
 import { translateTeam } from '../lib/teamNames';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Save } from 'lucide-react';
 interface Props {
     match: Match;
     prediction?: Prediction;
@@ -190,13 +190,25 @@ export function MatchCard({ match, prediction, onSave, isSaving }: Props) {
                 <button
                     onClick={handleSave}
                     disabled={isSaving || home === '' || away === ''}
-                    className={`mt-3 w-full py-2 rounded-lg text-xs font-medium border transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
+                    className={`group mt-3 w-full py-2 rounded-lg text-xs font-medium border transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
                         hasPrediction
-                            ? 'border-accent/40 text-accent'
+                            ? 'border-accent/40 text-accent hover:border-orange hover:text-orange'
                             : 'border-border text-muted hover:border-accent hover:text-accent'
                     }`}
                 >
-                    {isSaving ? 'Guardando...' : hasPrediction ? '✓ Pronóstico guardado' : 'Guardar pronóstico'}
+                    {isSaving ? (
+                        'Guardando...'
+                    ) : hasPrediction ? (
+                        <>
+                            <span className="group-hover:hidden">✓ Pronóstico guardado</span>
+                            <span className="hidden group-hover:inline-flex items-center justify-center gap-1.5">
+                                <Save size={12} />
+                                Guardar cambios
+                            </span>
+                        </>
+                    ) : (
+                        'Guardar pronóstico'
+                    )}
                 </button>
             )}
         </div>

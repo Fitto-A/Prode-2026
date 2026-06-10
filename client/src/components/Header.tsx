@@ -48,10 +48,15 @@ export function Header() {
                     <AlertDialog>
                     <AlertDialogTrigger asChild>
                         <button className="flex items-center gap-2 bg-bg-surface2 border border-border rounded-full px-3 py-1 hover:border-accent/40 transition-colors">
-                            <div className="w-7 h-7 rounded-full bg-accent flex items-center justify-center text-xs font-bold">
+                            <div className="w-7 h-7 rounded-full bg-accent flex items-center justify-center text-xs font-bold flex-shrink-0">
                                 {getInitials(user.name)}
                             </div>
-                            <span className="text-xs text-muted">{user.name}</span>
+                            <div className="flex flex-col items-start">
+                                <span className="text-xs text-white leading-tight">{user.name}</span>
+                                {user.establecimiento && (
+                                    <span className="text-[10px] text-muted leading-tight">{user.establecimiento}</span>
+                                )}
+                            </div>
                         </button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
