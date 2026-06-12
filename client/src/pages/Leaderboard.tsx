@@ -5,6 +5,10 @@ import { useCurrentUser } from '../hooks/useCurrentUser'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../components/ui/Tabs'
 import type { LeaderboardEntry } from '../lib/types'
 
+function toTitleCase(str: string) {
+  return str.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
+}
+
 const MEDALS = ['🥇', '🥈', '🥉']
 const POS_COLORS = ['text-yellow-400', 'text-slate-300', 'text-orange-400']
 const ESTABLECIMIENTOS = ['Mar del Plata', 'Rawson', 'Puerto Deseado']
@@ -15,10 +19,10 @@ function RankingTable({ entries, meId }: { entries: LeaderboardEntry[]; meId?: s
 
   return (
     <div className="bg-bg-surface border border-border rounded-xl overflow-hidden">
-      <div className="grid grid-cols-[48px_1fr_80px_80px] px-4 py-3 text-[11px] text-muted uppercase tracking-widest border-b border-border">
+      <div className="grid grid-cols-[36px_1fr_52px] sm:grid-cols-[48px_1fr_80px_80px] px-4 py-3 text-[11px] text-muted uppercase tracking-widest border-b border-border">
         <div>#</div>
         <div>Participante</div>
-        <div className="text-right">Pronóst.</div>
+        <div className="hidden sm:block text-right">Pronóst.</div>
         <div className="text-right">Puntos</div>
       </div>
 
@@ -28,32 +32,33 @@ function RankingTable({ entries, meId }: { entries: LeaderboardEntry[]; meId?: s
         return (
           <div
             key={entry.userId}
-            className={`grid grid-cols-[48px_1fr_80px_80px] px-4 py-3 items-center border-b border-border last:border-0 transition-colors ${
+            className={`grid grid-cols-[36px_1fr_52px] sm:grid-cols-[48px_1fr_80px_80px] px-4 py-3 items-center border-b border-border last:border-0 transition-colors ${
               isMe ? 'bg-accent/5' : 'hover:bg-bg-surface2'
             }`}
           >
             <div className={`font-display text-xl font-bold ${POS_COLORS[i] ?? 'text-muted'}`}>
               {i < 3 ? MEDALS[i] : i + 1}
             </div>
-            <div>
-              <div className="text-sm font-medium flex items-center gap-2 flex-wrap">
-                {entry.name}
+            <div className="min-w-0">
+              <div className="text-sm font-medium flex items-center gap-1.5 flex-wrap">
+                <span className="truncate">{toTitleCase(entry.name)}</span>
                 {isMe && (
-                  <span className="text-[10px] bg-accent/15 text-accent px-2 py-0.5 rounded-full font-semibold">
+                  <span className="text-[10px] bg-accent/15 text-accent px-2 py-0.5 rounded-full font-semibold flex-shrink-0">
                     Vos
                   </span>
                 )}
                 {isExactLeader && (
-                  <span className="text-[10px] bg-orange-500/15 text-orange-400 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
+                  <span className="text-[10px] bg-orange-500/15 text-orange-400 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1 flex-shrink-0">
                     🎯 {entry.exactCount} exacto{entry.exactCount !== 1 ? 's' : ''}
                   </span>
                 )}
               </div>
-              <div className="text-xs text-muted">
-                {entry.email}{entry.establecimiento ? ` · ${entry.establecimiento}` : ''}
+              <div className="text-xs text-muted truncate">
+                <span className="sm:hidden">{entry.establecimiento ?? entry.email}</span>
+                <span className="hidden sm:inline">{entry.email}{entry.establecimiento ? ` · ${entry.establecimiento}` : ''}</span>
               </div>
             </div>
-            <div className="text-xs text-muted text-right">{entry.predictedCount}</div>
+            <div className="hidden sm:block text-xs text-muted text-right">{entry.predictedCount}</div>
             <div className="font-display text-xl text-accent font-bold text-right">
               {entry.totalPoints}
             </div>

@@ -51,6 +51,10 @@ export function MatchCard({ match, prediction, onSave, isSaving }: Props) {
     const locked = isLocked(match);
     const hasPrediction = prediction !== undefined;
     const hasResult = match.homeScore !== null && match.awayScore !== null;
+    const isDirty = hasPrediction && (
+        home !== (prediction?.homeScore?.toString() ?? '') ||
+        away !== (prediction?.awayScore?.toString() ?? '')
+    );
     const teamsUnknown = !match.homeTeam || !match.awayTeam;
     const pts = prediction?.points;
 
@@ -90,12 +94,16 @@ export function MatchCard({ match, prediction, onSave, isSaving }: Props) {
                 {hasResult ? (
                     <span
                         className={`text-[11px] flex items-center gap-1.5 px-2 py-0.5 rounded-full border ${
-                            pts !== null && pts !== undefined
+                            match.status === 'LIVE'
+                                ? 'border-red-400/60 text-red-400'
+                                : pts !== null && pts !== undefined
                                 ? `${getPointsBorder(pts)} ${getPointsColor(pts)}`
                                 : 'border-border text-muted'
                         }`}
                     >
-                        <span className="text-muted/70">Real:</span>
+                        <span className="text-muted/70">
+                            {match.status === 'LIVE' ? 'En vivo:' : 'Finalizado:'}
+                        </span>
                         <span className="text-muted/70">
                             {match.homeScore}-{match.awayScore}
                         </span>
@@ -191,13 +199,20 @@ export function MatchCard({ match, prediction, onSave, isSaving }: Props) {
                     onClick={handleSave}
                     disabled={isSaving || home === '' || away === ''}
                     className={`group mt-3 w-full py-2 rounded-lg text-xs font-medium border transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
-                        hasPrediction
+                        isDirty
+                            ? 'border-orange text-orange hover:border-orange hover:text-orange'
+                            : hasPrediction
                             ? 'border-accent/40 text-accent hover:border-orange hover:text-orange'
                             : 'border-border text-muted hover:border-accent hover:text-accent'
                     }`}
                 >
                     {isSaving ? (
                         'Guardando...'
+                    ) : isDirty ? (
+                        <span className="inline-flex items-center justify-center gap-1.5">
+                            <Save size={12} />
+                            Guardar cambios
+                        </span>
                     ) : hasPrediction ? (
                         <>
                             <span className="group-hover:hidden">✓ Pronóstico guardado</span>

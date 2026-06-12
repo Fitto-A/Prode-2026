@@ -14,7 +14,8 @@
     "simulate:groups": "ts-node --transpile-only scripts/simulate-groups.ts",
     "reset:data": "ts-node --transpile-only scripts/reset-data.ts",
     "delete:user": "ts-node --transpile-only scripts/delete-user.ts",
-    "finalize:stuck": "ts-node --transpile-only scripts/finalize-stuck-matches.ts"
+    "finalize:stuck": "ts-node --transpile-only scripts/finalize-stuck-matches.ts",
+    "recalculate:points": "ts-node --transpile-only scripts/recalculate-missing-points.ts"
   },
   "keywords": [],
   "author": "",
