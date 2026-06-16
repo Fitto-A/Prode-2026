@@ -56,14 +56,23 @@ async function syncLiveMatches() {
   }
 
   // Partidos que siguen LIVE en la DB pero ya no aparecen en el endpoint live -> terminaron
-  const stillLiveInDb = await prisma.match.findMany({
-    where: { status: 'LIVE' },
-    select: { id: true },
+  // También incluye partidos SCHEDULED que ya deberían haber comenzado (para no perder los que se saltaron la fase LIVE)
+  const now = new Date()
+  const stuckMatches = await prisma.match.findMany({
+    where: {
+      OR: [
+        { status: 'LIVE' },
+        { status: 'SCHEDULED', startsAt: { lt: now } },
+      ],
+    },
+    select: { id: true, status: true },
   })
-  const missingIds = stillLiveInDb.map(m => m.id).filter(id => !liveMatchIds.has(id))
+  const missingIds = stuckMatches
+    .map(m => m.id)
+    .filter(id => !liveMatchIds.has(id))
 
   if (missingIds.length > 0) {
-    console.log(`[sync] ${missingIds.length} match(es) disappeared from live feed, fetching full data...`)
+    console.log(`[sync] ${missingIds.length} match(es) to check (LIVE disappeared or SCHEDULED past start)...`)
     const allMatches = await fetchAllMatches()
     const allMatchesById = new Map(allMatches.map(m => [m.id, m]))
 
@@ -72,6 +81,7 @@ async function syncLiveMatches() {
       if (!m) continue
 
       const status = mapStatus(m.status)
+      console.log(`[sync] Match ${id}: API status "${m.status}" -> "${status}" (${m.home_score}-${m.away_score})`)
       await prisma.match.update({
         where: { id },
         data: { status, homeScore: m.home_score, awayScore: m.away_score },

@@ -43,6 +43,7 @@ export function Predictions() {
     const { data: predictions = [], isLoading: loadingPredictions, savePrediction, isSaving } = usePredictions();
     const [activeGroup, setActiveGroup] = useState<string | null>(null);
     const [sortMode, setSortMode] = useState<SortMode>('group');
+    const [hideFinished, setHideFinished] = useState(false);
 
     const predMap = Object.fromEntries(predictions.map((p) => [p.matchId, p]));
     const totalPoints = predictions.reduce((sum, p) => sum + (p.points ?? 0), 0);
@@ -51,10 +52,12 @@ export function Predictions() {
 
     const groups = [...new Set(matches.map((m) => m.group).filter(Boolean))].sort() as string[];
 
+    const visibleMatches = hideFinished ? matches.filter((m) => m.status !== 'FINISHED') : matches;
+
     const sections =
         sortMode === 'date'
-            ? groupByDate(matches)
-            : groupByGroup(activeGroup ? matches.filter((m) => m.group === activeGroup) : matches);
+            ? groupByDate(visibleMatches)
+            : groupByGroup(activeGroup ? visibleMatches.filter((m) => m.group === activeGroup) : visibleMatches);
 
     return (
         <div className="min-h-screen bg-bg">
@@ -123,6 +126,24 @@ export function Predictions() {
                             Por fecha
                         </button>
                     </div>
+                </div>
+
+                <div className="flex items-center gap-2 mb-4">
+                    <button
+                        role="switch"
+                        aria-checked={hideFinished}
+                        onClick={() => setHideFinished((v) => !v)}
+                        className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+                            hideFinished ? 'bg-accent' : 'bg-border'
+                        }`}
+                    >
+                        <span
+                            className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200 ${
+                                hideFinished ? 'translate-x-4' : 'translate-x-0'
+                            }`}
+                        />
+                    </button>
+                    <span className="text-xs text-muted font-medium select-none">Ocultar partidos finalizados</span>
                 </div>
 
                 {loadingMatches || loadingPredictions ? (

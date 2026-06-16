@@ -44,8 +44,14 @@ export async function fetchLiveMatches(): Promise<WC2026Match[]> {
 }
 
 export function mapStatus(status: string): string {
-  if (status === 'finished') return 'FINISHED'
-  if (status === 'live') return 'LIVE'
+  const s = status.toLowerCase().trim()
+  if (s === 'finished' || s === 'ft' || s === 'aet' || s === 'pen' || s === 'complete' || s === 'completed' || s === 'ended') {
+    return 'FINISHED'
+  }
+  if (s === 'live' || s === 'in_play' || s === 'playing' || s === 'ht' || s === 'halftime' || s === 'half_time') {
+    return 'LIVE'
+  }
+  console.warn(`[mapStatus] Unknown API status: "${status}", defaulting to SCHEDULED`)
   return 'SCHEDULED'
 }
 
