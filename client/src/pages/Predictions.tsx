@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { NavTabs } from '../components/NavTabs';
 import { MatchCard } from '../components/MatchCard';
 import { useMatches } from '../hooks/useMatches';
 import { usePredictions } from '../hooks/usePredictions';
 import type { Match } from '../lib/types';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Trophy } from 'lucide-react';
 
 type SortMode = 'group' | 'date';
 
@@ -208,6 +209,18 @@ export function Predictions() {
                             </div>
                         );
                     })
+                )}
+
+                {!loadingMatches && !loadingPredictions && (
+                    <div className="mt-8 mb-4 flex justify-center">
+                        <Link
+                            to="/knockout"
+                            className="flex items-center gap-2 px-6 py-3 bg-accent text-white font-semibold rounded-xl hover:bg-accent/90 transition-colors"
+                        >
+                            <Trophy size={18} />
+                            Continuar con Eliminatorias
+                        </Link>
+                    </div>
                 )}
             </main>
         </div>

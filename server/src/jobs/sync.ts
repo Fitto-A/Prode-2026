@@ -80,7 +80,17 @@ async function syncLiveMatches() {
       const m = allMatchesById.get(id)
       if (!m) continue
 
-      const status = mapStatus(m.status)
+      let status = mapStatus(m.status)
+
+      // Un partido que estaba LIVE y ya no aparece en el endpoint live terminó.
+      // Si mapStatus devuelve SCHEDULED (status desconocido de la API), forzar FINISHED
+      // para evitar regresión LIVE → SCHEDULED que impide calcular puntos.
+      const currentDbStatus = stuckMatches.find(sm => sm.id === id)?.status
+      if (currentDbStatus === 'LIVE' && status === 'SCHEDULED') {
+        console.warn(`[sync] Match ${id}: was LIVE, API returned unrecognized status "${m.status}", forcing FINISHED`)
+        status = 'FINISHED'
+      }
+
       console.log(`[sync] Match ${id}: API status "${m.status}" -> "${status}" (${m.home_score}-${m.away_score})`)
       await prisma.match.update({
         where: { id },
