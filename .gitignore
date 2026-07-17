@@ -13,3 +13,4 @@ client/src/
 client/node_modules/
 server.zip
 dist.zip
+.ash_history

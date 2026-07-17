@@ -91,6 +91,15 @@ async function syncLiveMatches() {
         status = 'FINISHED'
       }
 
+      // SCHEDULED → LIVE transition must only happen via the live endpoint.
+      // If a SCHEDULED match isn't in the live endpoint but the all-matches API
+      // returns LIVE, the API hasn't updated yet. Skip it — the live endpoint
+      // will pick it up next cycle, or it will appear as FINISHED later.
+      if (currentDbStatus === 'SCHEDULED' && status !== 'FINISHED') {
+        console.log(`[sync] Match ${id}: SCHEDULED not in live endpoint, API status "${m.status}" is not FINISHED — skipping`)
+        continue
+      }
+
       console.log(`[sync] Match ${id}: API status "${m.status}" -> "${status}" (${m.home_score}-${m.away_score})`)
       await prisma.match.update({
         where: { id },
